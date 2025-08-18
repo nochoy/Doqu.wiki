@@ -23,7 +23,7 @@ Store quiz information linked to users
 - `is_public` - bool
 - `created_at` - timestamp (default: now)
 
-### Questions
+## Questions
 Store quiz information linked to quizzes
 - `id`
 - `quiz_id`
@@ -35,7 +35,7 @@ Store quiz information linked to quizzes
 - `correct_answer` - JSONB
 - `possible_answers` - JSONB
 
-### Games
+## Games
 Store room/game session and stats linked to quizzes
 - `id`
 - `quiz_id`
@@ -44,7 +44,7 @@ Store room/game session and stats linked to quizzes
 - `ended_at` - timestamp
 - `time_taken` - int
 
-### Game Players
+## Game Players
 Store user info from live sessions linked to games, users
 - `id`
 - `game_id`
@@ -53,7 +53,7 @@ Store user info from live sessions linked to games, users
 - `rank` - int
 - `joined_at` - timestamp
 
-### Game Answers
+## Game Answers
 Store answer information linked to games, users
 - `id`
 - `player_id`
