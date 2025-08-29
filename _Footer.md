@@ -79,3 +79,137 @@
 **Success Response (204 No Content)**: An empty response indicating successful deletion.
 
 **Error Response (404 Not Found)**: Returned if a quiz with the specified ID does not exist.
+
+
+### Authentication Endpoints
+
+#### Register a New User
+```
+POST /api/v1/auth/register
+```
+
+**Description**: Register a new user with email and password.
+
+**Request Body**:
+```json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "password": "securepassword123"
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "is_active": true,
+  "created_at": "2023-01-01T00:00:00Z"
+}
+```
+
+**Error Responses**:
+- `409 Conflict`: Email already registered
+
+#### User Login
+```
+POST /api/v1/auth/login
+```
+
+**Description**: Authenticate a user and return a JWT access token.
+
+**Request Body**:
+```json
+{
+  "email": "user@example.com",
+  "password": "securepassword123"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token_type": "bearer"
+}
+```
+
+**Error Responses**:
+- `401 Unauthorized`: Incorrect email or password
+
+### User Management Endpoints
+
+#### Get Current User
+```
+GET /api/v1/users/me
+```
+
+**Description**: Retrieve the current authenticated user's information.
+
+**Response** (200 OK):
+```json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "is_active": true,
+  "created_at": "2023-01-01T00:00:00Z"
+}
+```
+
+**Error Responses**:
+- `401 Unauthorized`: Invalid credentials
+
+#### Get User by ID
+```
+GET /api/v1/users/{user_id}
+```
+
+**Description**: Retrieve a user's information by their unique user ID.
+
+**Path Parameters**:
+- `user_id` (UUID): Unique identifier of the user to retrieve
+
+**Response** (200 OK):
+```json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "is_active": true,
+  "created_at": "2023-01-01T00:00:00Z"
+}
+```
+
+**Error Responses**:
+- `401 Unauthorized`: Invalid credentials
+- `403 Forbidden`: Inactive user
+- `404 Not Found`: User not found
+
+#### Get User by Email
+```
+GET /api/v1/users/
+```
+
+**Description**: Retrieve a user's information by their email address.
+
+**Query Parameters**:
+- `email` (string): Email address of the user to retrieve
+
+**Response** (200 OK):
+```json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "is_active": true,
+  "created_at": "2023-01-01T00:00:00Z"
+}
+```
+
+**Error Responses**:
+- `401 Unauthorized`: Invalid credentials
+- `403 Forbidden`: Inactive user
+- `404 Not Found`: User not found
