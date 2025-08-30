@@ -10,6 +10,7 @@ Store user information and stats
 - `email` - str
 - `password` - str
 - `google_id` - str
+- `is_active` - bool
 - `created_at` - timestamp (default: now)
 
 ## Quizzes
