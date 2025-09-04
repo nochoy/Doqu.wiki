@@ -63,7 +63,9 @@ This document provides comprehensive documentation for the Doqu API, including a
   "username": "username",
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "is_active": true,
-  "created_at": "2023-01-01T00:00:00Z"
+  "created_at": "2023-01-01T00:00:00Z",
+  "access_token": access_token, 
+  "token_type": "bearer" 
 }
 ```
 
