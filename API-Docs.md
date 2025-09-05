@@ -56,7 +56,7 @@ This document provides comprehensive documentation for the Doqu API, including a
 }
 ```
 
-**Success Response** (`201 Created`): `UserRead`
+**Success Response** (`201 Created`): `UserRegisterResponse`
 ```json
 {
   "email": "user@example.com",
@@ -341,6 +341,19 @@ This document provides comprehensive documentation for the Doqu API, including a
   "id": "UUID",
   "is_active": "boolean",
   "created_at": "datetime"
+}
+```
+
+### UserRegisterResponse
+```json
+{
+  "email": "string (email format)",
+  "username": "string",
+  "id": "UUID",
+  "is_active": "boolean",
+  "created_at": "datetime",
+  "access_token": "string",
+  "token_type": "string"
 }
 ```
 
