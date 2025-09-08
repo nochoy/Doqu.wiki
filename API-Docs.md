@@ -8,22 +8,23 @@ This document provides comprehensive documentation for the Doqu API, including a
 - [User Endpoints](#user-endpoints)
 - [Quiz Endpoints](#quiz-endpoints)
 - [Question Endpoints](#question-endpoints)
-- [Error Responses](#error-responses)
 - [Data Models](#data-models)
+- [Authentication](#authentication)
 
 
 ## Default Endpoints
 
 ### `GET /` - Root
+
 **Description:** Check if the API is working.
 
-**Success Response** (`200 ok`):
-```
+**Success Response** (`200 OK`):
+```json
 {"message":"Welcome to Doqu API","version":"1.0.0"}
 ```
 
-**Error response:**
-- `503 Service Unavailable` - API is not active
+**Error Responses**:
+- `503 Service Unavailable`: API is not active
 
 ---
 
@@ -31,13 +32,13 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 **Description:** Check if the database is active.
 
-**Success Response** (`200 Ok`):
-```
+**Success Response** (`200 OK`):
+```json
 {"status":"ok","database_connection":"successful"}
 ```
 
-**Error response:**
-- `503 Service Unavailable` - database is not active
+**Error Responses**:
+- `503 Service Unavailable`: Database is not active
 
 
 
@@ -56,7 +57,7 @@ This document provides comprehensive documentation for the Doqu API, including a
 }
 ```
 
-**Success Response** (`201 Created`): `UserRegisterResponse`
+**Success Response** (`201 Created`): `UserRegisterRead`
 ```json
 {
   "email": "user@example.com",
@@ -64,8 +65,8 @@ This document provides comprehensive documentation for the Doqu API, including a
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "is_active": true,
   "created_at": "2023-01-01T00:00:00Z",
-  "access_token": access_token, 
-  "token_type": "bearer" 
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZTA4ZGY4Ni03NDRjLTRmMWQtYTRlNC02OTlkODdkMWY5MzAiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTkyMTAyNDN9.G1czcke7gw_LwkjNh9iwo57T_FfEvGVDrdQzXlVIa3Q",
+  "token_type": "bearer"
 }
 ```
 
@@ -77,7 +78,31 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 ### `POST /api/auth/login` - User Login
 
-**Description**: Authenticate a user and return a JWT access token.
+**Description**: Authenticate a Google authorization code and return a JWT access token.
+
+**Request Body**: `GoogleLogin`
+```json
+{
+  "code": "code",
+}
+```
+
+**Success Response** (`200 OK`): `Token`
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZTA4ZGY4Ni03NDRjLTRmMWQtYTRlNC02OTlkODdkMWY5MzAiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTkyMTAyNDN9.G1czcke7gw_LwkjNh9iwo57T_FfEvGVDrdQzXlVIa3Q",
+  "token_type": "bearer"
+}
+```
+
+**Error Responses**:
+- `401 Unauthorized`: Incorrect email or password
+- `422 Unprocessable Entity`: Semantic error(s) in request payload
+
+--- 
+### `POST /api/auth/google` - Login With Google Account
+
+**Description**: Authenticate a Google Account user and return a JWT access token.
 
 **Request Body**: `UserLogin`
 ```json
@@ -87,7 +112,7 @@ This document provides comprehensive documentation for the Doqu API, including a
 }
 ```
 
-**Success Response** `(200 OK)`: `Token`
+**Success Response** (`200 OK`): `Token`
 ```json
 {
   "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZTA4ZGY4Ni03NDRjLTRmMWQtYTRlNC02OTlkODdkMWY5MzAiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTkyMTAyNDN9.G1czcke7gw_LwkjNh9iwo57T_FfEvGVDrdQzXlVIa3Q",
@@ -102,9 +127,14 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 ## User Endpoints
 
-#### `GET /api/users/me` - Get Current User
+All user endpoints require authentication via Bearer token in the Authorization header.
+
+### `GET /api/users/me` - Get Current User
 
 **Description**: Retrieve the current authenticated user's information.
+
+**Headers**:
+- `Authorization: Bearer <access_token>` (required)
 
 **Success Response** (`200 OK`): `UserRead`
 ```json
@@ -119,13 +149,16 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 **Error Responses**:
 - `401 Unauthorized`: Invalid or missing JWT
-- `422 Unprocessable Entity`: Semantic error(s) in request payload
+- `403 Forbidden`: Inactive user
 
 ---
 
-#### `GET /api/users/{user_id}` - Get User by ID
+### `GET /api/users/{user_id}` - Get User by ID
 
 **Description**: Retrieve a user's information by their unique user ID.
+
+**Headers**:
+- `Authorization: Bearer <access_token>` (required)
 
 **Path Parameters**:
 - `user_id` (UUID): Unique identifier of the user to retrieve
@@ -149,12 +182,15 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 ---
 
-#### `GET /api/users/` - Get User by Email
+### `GET /api/users/` - Get User by Email
 
 **Description**: Retrieve a user's information by their email address.
 
+**Headers**:
+- `Authorization: Bearer <access_token>` (required)
+
 **Query Parameters**:
-- `email` (string): Email address of the user to retrieve
+- `email` (string, required): Email address of the user to retrieve
 
 **Success Response** (`200 OK`): `UserRead`
 ```json
@@ -169,7 +205,6 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 **Error Responses**:
 - `401 Unauthorized`: Invalid or missing JWT
-- `422 Unprocessable Entity`: Semantic error(s) in request payload
 - `403 Forbidden`: Inactive user
 - `404 Not Found`: User not found
 
@@ -178,9 +213,10 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 ### `POST /api/quizzes/` - Create a Quiz
 
-**Description**: Creates a new quiz owned by the authenticated user.
+**Description**: Create a new quiz with basic information.
 
-**Auth**: Required (Bearer)
+**Headers**:
+- `Authorization: Bearer <access_token>` (required)
 
 **Request Body**: `QuizCreate`
 ```json
@@ -210,8 +246,6 @@ This document provides comprehensive documentation for the Doqu API, including a
 - `401 Unauthorized`: Missing/invalid token
 - `403 Forbidden`: Inactive/invalid user token
 - `422 Unprocessable Entity`: Semantic error(s) in request payload
-- `500 Internal Server Error`: Unexpected database error
-
 ---
 
 ### `GET /api/quizzes/` - Get All Quizzes
@@ -270,12 +304,14 @@ This document provides comprehensive documentation for the Doqu API, including a
 ---
 
 ### `PATCH /api/quizzes/{quiz_id}` - Update a Quiz
+
 **Description**: Updates one or more fields of an existing quiz. All fields are **_optional_**.
 
-**Auth**: Required (Bearer)
+**Headers**:
+- `Authorization: Bearer <access_token>` (required)
 
 **Path Parameters**:
-- `quiz_id` (integer, min: 1): Unique identifier of the quiz to retrieve.
+- `quiz_id` (UUID): Unique identifier of the quiz to retrieve.
 
 **Request Body**: `QuizUpdate`
 ```json
@@ -302,13 +338,16 @@ This document provides comprehensive documentation for the Doqu API, including a
 - `401 Unauthorized`: Missing/invalid token
 - `403 Forbidden`: User is not the quiz owner
 - `404 Not Found`: Quiz not found
-- `422 Unprocessable Entity`: Invalid payload; or attempting to set non-nullable fields to null
+- `422 Unprocessable Entity`: Semantic error(s) in request payload; or attempting to set non-nullable fields to null 
 
 ---
 
 ### `DELETE /api/quizzes/{quiz_id}` - Delete a Quiz
 
 **Description**: Permanently deletes a quiz.
+
+**Headers**:
+- `Authorization: Bearer <access_token>` (required)
 
 **Path Parameters**:
 - `quiz_id` (UUID): Unique identifier of the quiz to retrieve.
@@ -319,12 +358,9 @@ This document provides comprehensive documentation for the Doqu API, including a
 - `401 Unauthorized`: Missing/invalid token
 - `403 Forbidden`: User is not the quiz owner
 - `404 Not Found`: Quiz not found
-- `422 Unprocessable Entity`: Invalid payload
-
-
+- `422 Unprocessable Entity`: Semantic error(s) in request payload; or attempting to set non-nullable fields to null 
 
 ## Question Endpoints
-
 
 
 
@@ -376,6 +412,20 @@ This document provides comprehensive documentation for the Doqu API, including a
 }
 ```
 
+### GoogleLogin
+```json
+{
+  "code": "code"
+}
+```
+
+### GoogleUserData
+```json
+  "google_id": "google_id",
+  "email": "example@doqu.com",
+  "name": "doqu user"
+```
+
 ### Token
 ```json
 {
@@ -390,5 +440,23 @@ This document provides comprehensive documentation for the Doqu API, including a
   "detail": "string"
 }
 ```
+
+## Authentication
+
+The API uses JWT (JSON Web Token) based authentication. All protected endpoints require a valid Bearer token in the Authorization header.
+
+### Getting a Token
+1. Register a new user via `POST /api/auth/register`
+2. Login via `POST /api/auth/login` to receive an access token
+3. Login with Google account via `POST /api/auth/google' to receive an access token
+
+### Using the Token
+Include the token in the Authorization header for protected endpoints:
+```
+Authorization: Bearer <your_access_token>
+```
+
+### Token Expiration
+Access tokens expire after a set period. When a token expires, you'll need to login again to get a new token.
 
 
