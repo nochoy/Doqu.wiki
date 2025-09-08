@@ -178,7 +178,9 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 ### `POST /api/quizzes/` - Create a Quiz
 
-**Description**: Create a new quiz with basic information.
+**Description**: Creates a new quiz owned by the authenticated user.
+
+**Auth**: Required (Bearer)
 
 **Request Body**: `QuizCreate`
 ```json
@@ -205,7 +207,10 @@ This document provides comprehensive documentation for the Doqu API, including a
 ```
 
 **Error Responses**:
+- `401 Unauthorized`: Missing/invalid token
+- `403 Forbidden`: Inactive/invalid user token
 - `422 Unprocessable Entity`: Semantic error(s) in request payload
+- `500 Internal Server Error`: Unexpected database error
 
 ---
 
@@ -267,8 +272,10 @@ This document provides comprehensive documentation for the Doqu API, including a
 ### `PATCH /api/quizzes/{quiz_id}` - Update a Quiz
 **Description**: Updates one or more fields of an existing quiz. All fields are **_optional_**.
 
+**Auth**: Required (Bearer)
+
 **Path Parameters**:
-- `quiz_id` (UUID): Unique identifier of the quiz to retrieve.
+- `quiz_id` (integer, min: 1): Unique identifier of the quiz to retrieve.
 
 **Request Body**: `QuizUpdate`
 ```json
@@ -292,8 +299,10 @@ This document provides comprehensive documentation for the Doqu API, including a
 ```
 
 **Error Responses**:
-- `422 Unprocessable Entity`: Semantic error(s) in request payload
+- `401 Unauthorized`: Missing/invalid token
+- `403 Forbidden`: User is not the quiz owner
 - `404 Not Found`: Quiz not found
+- `422 Unprocessable Entity`: Invalid payload; or attempting to set non-nullable fields to null
 
 ---
 
@@ -307,8 +316,10 @@ This document provides comprehensive documentation for the Doqu API, including a
 **Success Response (`204 No Content`)**: An empty response indicating successful deletion.
 
 **Error Responses**:
-- `422 Unprocessable Entity`: Semantic error(s) in request payload
+- `401 Unauthorized`: Missing/invalid token
+- `403 Forbidden`: User is not the quiz owner
 - `404 Not Found`: Quiz not found
+- `422 Unprocessable Entity`: Invalid payload
 
 
 
