@@ -65,10 +65,11 @@ This document provides comprehensive documentation for the Doqu API, including a
   "id": "550e8400-e29b-41d4-a716-446655440000",
   "is_active": true,
   "created_at": "2023-01-01T00:00:00Z",
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZTA4ZGY4Ni03NDRjLTRmMWQtYTRlNC02OTlkODdkMWY5MzAiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTkyMTAyNDN9.G1czcke7gw_LwkjNh9iwo57T_FfEvGVDrdQzXlVIa3Q",
-  "token_type": "bearer"
+  "created_at": "2023-01-01T00:00:00Z",
 }
 ```
+- **Headers:**
+  - `set-cookie: access_token=...; HttpOnly; Max-Age=2592000; Path=/; SameSite=lax`
 
 **Error Responses**:
 - `409 Conflict`: Email already registered
@@ -78,31 +79,7 @@ This document provides comprehensive documentation for the Doqu API, including a
 
 ### `POST /api/auth/login` - User Login
 
-**Description**: Authenticate a Google authorization code and return a JWT access token.
-
-**Request Body**: `GoogleLogin`
-```json
-{
-  "code": "code",
-}
-```
-
-**Success Response** (`200 OK`): `Token`
-```json
-{
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZTA4ZGY4Ni03NDRjLTRmMWQtYTRlNC02OTlkODdkMWY5MzAiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTkyMTAyNDN9.G1czcke7gw_LwkjNh9iwo57T_FfEvGVDrdQzXlVIa3Q",
-  "token_type": "bearer"
-}
-```
-
-**Error Responses**:
-- `401 Unauthorized`: Incorrect email or password
-- `422 Unprocessable Entity`: Semantic error(s) in request payload
-
---- 
-### `POST /api/auth/google` - Login With Google Account
-
-**Description**: Authenticate a Google Account user and return a JWT access token.
+**Description**: Authenticate a user with email and password.
 
 **Request Body**: `UserLogin`
 ```json
@@ -112,29 +89,77 @@ This document provides comprehensive documentation for the Doqu API, including a
 }
 ```
 
-**Success Response** (`200 OK`): `Token`
+**Success Response** (`200 OK`): `UserRead`
 ```json
 {
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkZTA4ZGY4Ni03NDRjLTRmMWQtYTRlNC02OTlkODdkMWY5MzAiLCJlbWFpbCI6InVzZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3NTkyMTAyNDN9.G1czcke7gw_LwkjNh9iwo57T_FfEvGVDrdQzXlVIa3Q",
-  "token_type": "bearer"
+  "email": "user@example.com",
+  "username": "username",
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "is_active": true,
+  "created_at": "2023-01-01T00:00:00Z",
+  "updated_at": "2023-01-01T00:00:00Z"
 }
 ```
+- **Headers:**
+  - `set-cookie: access_token=...; HttpOnly; Max-Age=2592000; Path=/; SameSite=lax`
+
+**Error Responses**:
+- `400 Bad Request`: Missing Google user data
+- `401 Unauthorized`: Incorrect email or password
+- `422 Unprocessable Entity`: Semantic error(s) in request payload
+
+--- 
+### `POST /api/auth/google` - Login With Google Account
+
+**Description**: Authenticate a Google Account user. 
+
+**Request Body**: `GoogleLogin`
+```json
+{
+  "code": "4/0AeaYSHB...",
+}
+```
+
+**Success Response** (`200 OK`): `UserRead`
+```json
+{
+  "email": "user@example.com",
+  "username": "username",
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "is_active": true,
+  "created_at": "2023-01-01T00:00:00Z",
+  "updated_at": "2023-01-01T00:00:00Z"
+}
+```
+- **Headers:**
+  - `set-cookie: access_token=...; HttpOnly; Max-Age=2592000; Path=/; SameSite=lax`
 
 **Error Responses**:
 - `401 Unauthorized`: Incorrect email or password
 - `422 Unprocessable Entity`: Semantic error(s) in request payload
 
+---
+### `POST /api/auth/logout` - User Logout
+
+**Description**: Logs out the current user by clearing the authentication cookie.
+
+**Request Body**: None
+
+**Success Response** (`200 OK`):
+- **Headers:**
+  - `Set-Cookie: access_token=; ... Max-Age=0; ...` (The browser is instructed to expire the cookie immediately).
+
+**Error Responses**: None
+
 
 ## User Endpoints
 
-All user endpoints require authentication via Bearer token in the Authorization header.
+All user endpoints require the user to be authenticated, verified the by existence of the cookie containing the `access_token` obtained during login/signup.
 
+---
 ### `GET /api/users/me` - Get Current User
 
 **Description**: Retrieve the current authenticated user's information.
-
-**Headers**:
-- `Authorization: Bearer <access_token>` (required)
 
 **Success Response** (`200 OK`): `UserRead`
 ```json
@@ -156,9 +181,6 @@ All user endpoints require authentication via Bearer token in the Authorization 
 ### `GET /api/users/{user_id}` - Get User by ID
 
 **Description**: Retrieve a user's information by their unique user ID.
-
-**Headers**:
-- `Authorization: Bearer <access_token>` (required)
 
 **Path Parameters**:
 - `user_id` (UUID): Unique identifier of the user to retrieve
@@ -186,9 +208,6 @@ All user endpoints require authentication via Bearer token in the Authorization 
 
 **Description**: Retrieve a user's information by their email address.
 
-**Headers**:
-- `Authorization: Bearer <access_token>` (required)
-
 **Query Parameters**:
 - `email` (string, required): Email address of the user to retrieve
 
@@ -214,9 +233,6 @@ All user endpoints require authentication via Bearer token in the Authorization 
 ### `POST /api/quizzes/` - Create a Quiz
 
 **Description**: Create a new quiz with basic information.
-
-**Headers**:
-- `Authorization: Bearer <access_token>` (required)
 
 **Request Body**: `QuizCreate`
 ```json
@@ -307,9 +323,6 @@ All user endpoints require authentication via Bearer token in the Authorization 
 
 **Description**: Updates one or more fields of an existing quiz. All fields are **_optional_**.
 
-**Headers**:
-- `Authorization: Bearer <access_token>` (required)
-
 **Path Parameters**:
 - `quiz_id` (UUID): Unique identifier of the quiz to retrieve.
 
@@ -346,9 +359,6 @@ All user endpoints require authentication via Bearer token in the Authorization 
 
 **Description**: Permanently deletes a quiz.
 
-**Headers**:
-- `Authorization: Bearer <access_token>` (required)
-
 **Path Parameters**:
 - `quiz_id` (UUID): Unique identifier of the quiz to retrieve.
 
@@ -375,10 +385,18 @@ All user endpoints require authentication via Bearer token in the Authorization 
   "google_id": "string (optional)"
 }
 ```
-
 **Validation Rules**:
 - Either `password` or `google_id` must be provided, but not both
 - Email must be a valid email format
+
+### UserCreateEmail
+```json
+{
+  "email": "string (email format)",
+  "username": "string",
+  "password": "string (optional)",
+}
+```
 
 ### UserRead
 ```json
@@ -387,20 +405,8 @@ All user endpoints require authentication via Bearer token in the Authorization 
   "username": "string",
   "id": "UUID",
   "is_active": "boolean",
-  "created_at": "datetime"
-}
-```
-
-### UserRegisterResponse
-```json
-{
-  "email": "string (email format)",
-  "username": "string",
-  "id": "UUID",
-  "is_active": "boolean",
   "created_at": "datetime",
-  "access_token": "string",
-  "token_type": "string"
+  "updated_at": "datetime"
 }
 ```
 
@@ -415,7 +421,7 @@ All user endpoints require authentication via Bearer token in the Authorization 
 ### GoogleLogin
 ```json
 {
-  "code": "code"
+  "code": "4/0AeaYSHB...",
 }
 ```
 
@@ -424,14 +430,6 @@ All user endpoints require authentication via Bearer token in the Authorization 
   "google_id": "google_id",
   "email": "example@doqu.com",
   "name": "doqu user"
-```
-
-### Token
-```json
-{
-  "access_token": "string",
-  "token_type": "string"
-}
 ```
 
 ### ErrorResponse
@@ -443,20 +441,16 @@ All user endpoints require authentication via Bearer token in the Authorization 
 
 ## Authentication
 
-The API uses JWT (JSON Web Token) based authentication. All protected endpoints require a valid Bearer token in the Authorization header.
+The API uses a secure, `httpOnly` cookie containing a JWT (JSON Web Token) for authentication. Protected endpoints will automatically fail with a `401 Unauthorized` error if a valid authentication cookie is not present in the request.
 
-### Getting a Token
-1. Register a new user via `POST /api/auth/register`
-2. Login via `POST /api/auth/login` to receive an access token
-3. Login with Google account via `POST /api/auth/google' to receive an access token
+### How it Works
 
-### Using the Token
-Include the token in the Authorization header for protected endpoints:
-```
-Authorization: Bearer <your_access_token>
-```
+1. __Login:__ When you successfully authenticate via `/api/auth/register`, `/api/auth/login`, or `/api/auth/google`, the API will respond with a `Set-Cookie` header. This header instructs the browser to store an `access_token` cookie.
+2. __`httpOnly`:__ This cookie is marked as `httpOnly`, meaning it cannot be accessed by client-side JavaScript. This is a security measure to prevent Cross-Site Scripting (XSS) attacks from stealing the token.
+3. __Automatic Authentication:__ Once the cookie is set, the browser will automatically include it in all subsequent requests to the API. You do not need to manually add any `Authorization` headers.
+4. __Logout:__ To log out, you must call the `POST /api/auth/logout` endpoint. This will instruct the browser to clear the authentication cookie.
 
 ### Token Expiration
-Access tokens expire after a set period. When a token expires, you'll need to login again to get a new token.
 
+The `access_token` cookie has a set expiration time. If the cookie expires, requests to protected endpoints will fail with a `401 Unauthorized` error. The user must log in again to receive a new authentication cookie.
 
