@@ -266,10 +266,13 @@ All user endpoints require the user to be authenticated, verified the by existen
 
 ### `GET /api/quizzes/` - Get All Quizzes
 
-**Description**: Retrieves a paginated list of all quizzes.
+**Description**: Retrieves a paginated list of quizzes with optional filters.
 
 **Query Parameters**:
-- `skip` (integer, optional, default: 0): Number of quizzes to skip.
+- `owner_id` (UUID, optional): Filter by quiz owner.
+- `category` (string, optional): Filter by category.
+- `difficulty` (integer, optional): Filter by difficulty.
+- `offset` (integer, optional, default: 0): Number of quizzes to skip.
 - `limit` (integer, optional, default: 100): Maximum number of quizzes to return.
 
 **Success Response (`200 OK`)**: `QuizRead[]`
